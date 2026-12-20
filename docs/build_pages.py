@@ -74,6 +74,8 @@ SITE_COPY = {
         "nav_privacy": "Chính sách quyền riêng tư",
         "nav_terms": "Điều khoản sử dụng",
         "lang_label": "Ngôn ngữ",
+        "qr_android": "Quét mã tải Android",
+        "qr_ios": "Quét mã tải iOS",
     },
     "en": {
         "badge": "Greek Mythology Ludo",
@@ -104,6 +106,8 @@ SITE_COPY = {
         "nav_privacy": "Privacy Policy",
         "nav_terms": "Terms of Service",
         "lang_label": "Language",
+        "qr_android": "Scan for Android",
+        "qr_ios": "Scan for iOS",
     },
     "zh-CN": {
         "badge": "希腊神话策略飞行棋",
@@ -134,6 +138,8 @@ SITE_COPY = {
         "nav_privacy": "隐私政策",
         "nav_terms": "服务条款",
         "lang_label": "语言",
+        "qr_android": "扫码下载 Android",
+        "qr_ios": "扫码下载 iOS",
     },
     "zh-TW": {
         "badge": "希臘神話策略飛行棋",
@@ -164,6 +170,8 @@ SITE_COPY = {
         "nav_privacy": "隱私權政策",
         "nav_terms": "服務條款",
         "lang_label": "語言",
+        "qr_android": "掃碼下載 Android",
+        "qr_ios": "掃碼下載 iOS",
     },
     "ja": {
         "badge": "ギリシャ神話ストラテジー・ルドー",
@@ -194,6 +202,8 @@ SITE_COPY = {
         "nav_privacy": "プライバシーポリシー",
         "nav_terms": "利用規約",
         "lang_label": "言語",
+        "qr_android": "Android版QRコード",
+        "qr_ios": "iOS版QRコード",
     },
     "ko": {
         "badge": "그리스 신화 전략 루도",
@@ -224,6 +234,8 @@ SITE_COPY = {
         "nav_privacy": "개인정보처리방침",
         "nav_terms": "이용약관",
         "lang_label": "언어",
+        "qr_android": "Android QR 스캔",
+        "qr_ios": "iOS QR 스캔",
     },
     "es": {
         "badge": "Ludo de Mitología Griega",
@@ -254,6 +266,8 @@ SITE_COPY = {
         "nav_privacy": "Política de Privacidad",
         "nav_terms": "Términos de Servicio",
         "lang_label": "Idioma",
+        "qr_android": "Escanea para Android",
+        "qr_ios": "Escanea para iOS",
     },
     "fr": {
         "badge": "Ludo de Mythologie Grecque",
@@ -284,6 +298,8 @@ SITE_COPY = {
         "nav_privacy": "Politique de confidentialité",
         "nav_terms": "Conditions d'utilisation",
         "lang_label": "Langue",
+        "qr_android": "Scanner pour Android",
+        "qr_ios": "Scanner pour iOS",
     },
     "de": {
         "badge": "Griechische Mythologie Ludo",
@@ -314,6 +330,8 @@ SITE_COPY = {
         "nav_privacy": "Datenschutzerklärung",
         "nav_terms": "Nutzungsbedingungen",
         "lang_label": "Sprache",
+        "qr_android": "QR für Android",
+        "qr_ios": "QR für iOS",
     },
     "pt": {
         "badge": "Ludo de Mitologia Grega",
@@ -344,6 +362,8 @@ SITE_COPY = {
         "nav_privacy": "Política de Privacidade",
         "nav_terms": "Termos de Uso",
         "lang_label": "Idioma",
+        "qr_android": "Escaneie para Android",
+        "qr_ios": "Escaneie para iOS",
     },
     "ru": {
         "badge": "Стратегическое Лудо по Мифам Греции",
@@ -374,6 +394,8 @@ SITE_COPY = {
         "nav_privacy": "Политика конфиденциальности",
         "nav_terms": "Условия использования",
         "lang_label": "Язык",
+        "qr_android": "QR для Android",
+        "qr_ios": "QR для iOS",
     },
     "id": {
         "badge": "Ludo Strategi Mitologi Yunani",
@@ -404,6 +426,8 @@ SITE_COPY = {
         "nav_privacy": "Kebijakan Privasi",
         "nav_terms": "Ketentuan Layanan",
         "lang_label": "Bahasa",
+        "qr_android": "Pindai untuk Android",
+        "qr_ios": "Pindai untuk iOS",
     },
     "th": {
         "badge": "ลูโด้กลยุทธ์เทพปกรณัมกรีก",
@@ -434,6 +458,8 @@ SITE_COPY = {
         "nav_privacy": "นโยบายความเป็นส่วนตัว",
         "nav_terms": "ข้อกำหนดการใช้งาน",
         "lang_label": "ภาษา",
+        "qr_android": "สแกนโหลด Android",
+        "qr_ios": "สแกนโหลด iOS",
     },
     "it": {
         "badge": "Ludo di Mitologia Greca",
@@ -464,6 +490,8 @@ SITE_COPY = {
         "nav_privacy": "Informativa sulla Privacy",
         "nav_terms": "Termini di Servizio",
         "lang_label": "Lingua",
+        "qr_android": "Scansiona per Android",
+        "qr_ios": "Scansiona per iOS",
     },
     "tr": {
         "badge": "Yunan Mitolojisi Strateji Ludo",
@@ -494,6 +522,8 @@ SITE_COPY = {
         "nav_privacy": "Gizlilik Politikası",
         "nav_terms": "Kullanım Koşulları",
         "lang_label": "Dil",
+        "qr_android": "Android için Tara",
+        "qr_ios": "iOS için Tara",
     },
 }
 
@@ -1008,6 +1038,36 @@ APPLE_SVG = (
 )
 
 
+QR_CSS = """    .qr-row { display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin:18px 0 20px; }
+    .qr-card { display:flex; flex-direction:column; align-items:center; width:215px; padding:14px 14px 12px; border-radius:16px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.16); text-decoration:none; color:#eef5ff; transition:transform 0.15s ease,border-color 0.15s ease; }
+    .qr-card:hover { transform:translateY(-2px); border-color:rgba(255,224,112,0.65); }
+    .qr-box { width:146px; height:146px; padding:6px; border-radius:12px; background:#ffffff; box-shadow:0 6px 18px rgba(0,0,0,0.35); margin-bottom:10px; }
+    .qr-box img { width:100%; height:100%; display:block; }
+    .qr-title { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:800; color:#ffe070; }
+    .qr-title svg { width:16px; height:16px; }
+    .qr-card.qr-ios .qr-title { color:#ffffff; }
+    .qr-sub { font-size:12px; color:#b4c7e4; margin-top:3px; }"""
+
+
+def build_qr_row(lang, root_rel):
+    """Android QR on the LEFT, iOS QR on the RIGHT."""
+    c = SITE_COPY[lang]
+    return (
+        '<div class="qr-row">'
+        f'<a id="qrPlay" class="qr-card qr-android" href="{PLAY_URL}">'
+        f'<div class="qr-box"><img src="{root_rel}assets/qr-android.svg" alt="Android Google Play QR" width="134" height="134" /></div>'
+        f'<span class="qr-title">{GOOGLE_SVG}<span>Android</span></span>'
+        f'<span class="qr-sub">{html.escape(c["qr_android"])}</span>'
+        '</a>'
+        f'<a id="qrApple" class="qr-card qr-ios" href="{IOS_URL}">'
+        f'<div class="qr-box"><img src="{root_rel}assets/qr-ios.svg" alt="iOS App Store QR" width="134" height="134" /></div>'
+        f'<span class="qr-title">{APPLE_SVG}<span>iOS</span></span>'
+        f'<span class="qr-sub">{html.escape(c["qr_ios"])}</span>'
+        '</a>'
+        '</div>'
+    )
+
+
 def build_lang_select(current_code, root_rel, page_rel):
     """Build a compact language dropdown that switches to the exact same page in another language."""
     opts = []
@@ -1083,6 +1143,7 @@ def render_index(lang, locale, is_root=False):
     .store-btn .big {{ font-size:17px; font-weight:800; }}
     .btn-google {{ background:linear-gradient(180deg,#ffe27a 0%,#d49b28 100%); color:#1a1204; box-shadow:0 8px 20px rgba(212,155,40,0.35); }}
     .btn-apple {{ background:linear-gradient(180deg,#273349 0%,#121a29 100%); color:#fff; border:1.5px solid rgba(255,255,255,0.34); box-shadow:0 8px 20px rgba(0,0,0,0.35); }}
+{QR_CSS}
     .btn-secondary {{ display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border-radius:10px; font-weight:700; font-size:14px; text-decoration:none; background:rgba(255,255,255,0.07); color:var(--text); border:1px solid rgba(255,255,255,0.2); }}
     .btn-secondary:hover {{ background:rgba(255,255,255,0.13); }}
     .footer {{ font-size:13px; color:#8499b8; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08); }}
@@ -1108,6 +1169,7 @@ def render_index(lang, locale, is_root=False):
           <span class="lbl"><span class="small" id="appleSub">{html.escape(c['get_on'])}</span><span class="big">App Store</span></span>
         </a>
       </div>
+      {build_qr_row(lang, root_rel)}
       <div class="sub-row">
         <a class="btn-secondary" href="{nav_prefix}share/celebration.html?preview=1">{html.escape(c['nav_labors'])}</a>
         <a class="btn-secondary" href="{nav_prefix}share/mascot.html?preview=1">{html.escape(c['nav_mascots'])}</a>
@@ -1187,6 +1249,7 @@ def render_celebration(lang, locale, is_root=False):
     .store-btn .big {{ font-size:17px; font-weight:800; }}
     .btn-google {{ background:linear-gradient(180deg,#ffe27a 0%,#d49b28 100%); color:#1a1204; box-shadow:0 8px 20px rgba(212,155,40,0.35); }}
     .btn-apple {{ background:linear-gradient(180deg,#273349 0%,#121a29 100%); color:#fff; border:1.5px solid rgba(255,255,255,0.34); }}
+{QR_CSS}
   </style>
 </head>
 <body>
@@ -1210,6 +1273,7 @@ def render_celebration(lang, locale, is_root=False):
           <span class="lbl"><span class="small" id="appleSub">{html.escape(c['get_on'])}</span><span class="big">App Store</span></span>
         </a>
       </div>
+      {build_qr_row(lang, root_rel)}
     </div>
   </main>
   <script>
@@ -1293,6 +1357,7 @@ def render_mascot(lang, locale, is_root=False):
     .store-btn .big {{ font-size:17px; font-weight:800; }}
     .btn-google {{ background:linear-gradient(180deg,#43d69b 0%,#1c9665 100%); color:#fff; box-shadow:0 8px 20px rgba(28,150,101,0.35); }}
     .btn-apple {{ background:linear-gradient(180deg,#273349 0%,#121a29 100%); color:#fff; border:1.5px solid rgba(255,255,255,0.34); }}
+{QR_CSS}
   </style>
 </head>
 <body>
@@ -1317,6 +1382,7 @@ def render_mascot(lang, locale, is_root=False):
           <span class="lbl"><span class="small" id="appleSub">{html.escape(c['get_on'])}</span><span class="big">App Store</span></span>
         </a>
       </div>
+      {build_qr_row(lang, root_rel)}
     </div>
   </main>
   <script>
