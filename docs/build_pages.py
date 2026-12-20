@@ -1505,6 +1505,176 @@ def render_terms(lang, is_root=False):
 """
 
 
+MASCOT_SPECIES_LIST = [
+    ("Lion", "Golden Lion", "Kim Sư"),
+    ("SerpentDragon", "Celestial Dragon", "Thiên Long"),
+    ("Stag", "Lunar Stag", "Nguyệt Lộc"),
+    ("Boar", "War Boar", "Chiến Trư"),
+    ("Seahorse", "Sacred Seahorse", "Hải Mã"),
+    ("EaglePhoenix", "Thunder Eagle", "Lôi Ưng"),
+    ("Bull", "Cretan Bull", "Ngưu Vương"),
+    ("Pegasus", "Divine Pegasus", "Thiên Mã"),
+    ("Owl", "Wisdom Owl", "Minh Cú"),
+    ("WolfCerberus", "Cerberus Hound", "Thần Khuyển"),
+    ("Fox", "Hearth Fox", "Thần Hồ"),
+    ("PeacockButterfly", "Royal Peacock", "Vương Khổng"),
+    ("Dove", "Sacred Dove", "Bồ Câu Thánh"),
+    ("Swan", "Silver Swan", "Thiên Nga"),
+    ("Griffin", "Sky Griffin", "Điểu Sư"),
+    ("Unicorn", "Star Unicorn", "Kỳ Lân"),
+    ("SeaTurtle", "Ocean Turtle", "Thần Quy"),
+    ("Dolphin", "Aegean Dolphin", "Hải Đồn"),
+    ("KrakenOctopus", "Abyssal Kraken", "Tiểu Kraken"),
+    ("CrabKarkinos", "Karkinos Crab", "Thần Giải"),
+    ("GoldenRam", "Golden Ram", "Kim Dương"),
+    ("Sphinx", "Oracle Sphinx", "Nhân Sư"),
+    ("Chimera", "Flame Chimera", "Chimera"),
+    ("BearCallisto", "Ursa Bear", "Thần Hùng"),
+    ("Raven", "Oracle Raven", "Quạ Tiên Tri"),
+    ("UnderworldBat", "Underworld Bat", "Dơi Âm Phủ"),
+    ("Scorpion", "Shadow Scorpion", "Thần Hạt"),
+    ("Panther", "Mystic Panther", "Thần Báo"),
+    ("Hare", "Moon Hare", "Thỏ Ngọc"),
+    ("GoatAmalthea", "Amalthea Goat", "Thần Dương"),
+    ("Scarab", "Forge Scarab", "Thánh Trùng"),
+    ("CatBastet", "Hearth Cat", "Mèo Lò Sưởi"),
+    ("PhoenixChick", "Sun Phoenix", "Phượng Hoàng"),
+    ("CobraOuroboros", "Ouroboros Cobra", "Thanh Xà"),
+    ("Crane", "Immortal Crane", "Tiên Hạc"),
+    ("Lynx", "Starlight Lynx", "Linh Miêu"),
+]
+
+CELEBRATION_SETS_LIST = [
+    ("12 Kỳ Công Anh Hùng Hercules", "12 Labors of Hercules"),
+    ("Cuộc Chiến Titanomachia", "War of Titanomachy"),
+    ("Hành Trình Đoàn Thuyền Argonauts", "Voyage of the Argonauts"),
+    ("Trận Chiến Thành Troy Rực Lửa", "Siege of Blazing Troy"),
+    ("Thập Nhị Thử Thách Đỉnh Olympus", "Twelve Trials of Olympus"),
+    ("Hành Trình Phiêu Lưu Của Odysseus", "Odyssey of Odysseus"),
+    ("Cuộc Nổi Dậy Của Các Gigantes", "Rise of the Gigantes"),
+    ("Bí Ẩn Đền Tiên Tri Delphi", "Mystery of the Oracle of Delphi"),
+    ("Lửa Thiêng Thành Athens", "Sacred Flame of Athens"),
+    ("Hải Chiến Vùng Biển Aegean", "Naval Battle of the Aegean"),
+    ("Bóng Tối Vực Thẳm Tartarus", "Abyss of Tartarus"),
+    ("Ánh Sáng Mặt Trời Vùng Rhodes", "Sunlit Colossus of Rhodes"),
+    ("Lời Nguyền Của Nữ Vương Hera", "Curse of Queen Hera"),
+    ("Thử Thách Của Sư Tử Nemea", "Trial of the Nemean Lion"),
+    ("Khúc Hát Chiến Thắng Vùng Sparta", "Victory Hymn of Sparta"),
+    ("Vườn Táo Vàng Hesperides", "Garden of the Hesperides"),
+    ("Lò Rèn Thần Thoại Đảo Lemnos", "Mythic Forge of Lemnos"),
+    ("Cơn Thịnh Nộ Của Poseidon", "Wrath of Poseidon"),
+    ("Cuộc Săn Ánh Trăng Artemis", "Moonlight Hunt of Artemis"),
+    ("Bữa Tiệc Rượu Vang Đảo Naxos", "Feast of Naxos"),
+    ("Mùa Xuân Trở Lại Eleusis", "Return of Spring in Eleusis"),
+    ("Bão Tuyết Mùa Đông Arcadia", "Winter Storm of Arcadia"),
+    ("Đôi Cánh Sứ Giả Đỉnh Cyllene", "Herald Wings of Cyllene"),
+    ("Chiến Trường Sông Scamander", "Battle of River Scamander"),
+    ("Bí Mật Mê Cung Đảo Crete", "Labyrinth of Crete"),
+    ("Đỉnh Núi Parnassus Huyền Bí", "Mystic Peak of Parnassus"),
+    ("Hội Nghị Các Vị Thần Tối Cao", "Council of Supreme Gods"),
+    ("Khúc Khải Hoàn Vùng Marathon", "Triumph of Marathon"),
+    ("Sức Mạnh Khiên Aegis Thần Thánh", "Power of the Divine Aegis"),
+    ("Thử Thách Cổng Địa Ngục Styx", "Gates of River Styx"),
+    ("Ngọn Đuốc Bất Tử Prometheus", "Eternal Flame of Prometheus"),
+    ("Chén Thánh Ambrosia Thiên Giới", "Chalice of Ambrosia"),
+    ("Ánh Mắt Trăm Tròng Argus", "Hundred Eyes of Argus"),
+    ("Sợi Chỉ Dẫn Đường Ariadne", "Golden Thread of Ariadne"),
+    ("Lưỡi Hái Thời Gian Kronos", "Scythe of Kronos"),
+    ("Cung Bạc Bách Phát Bách Trúng", "Silver Bow of Precision"),
+    ("Chiến Hào Thành Mycenae", "Citadel of Mycenae"),
+    ("Vòng Nguyệt Quế Vinh Quang", "Laurel Wreath of Glory"),
+    ("Giấc Mơ Đảo Ogygia", "Dream of Isle Ogygia"),
+    ("Sấm Sét Rền Vang Đỉnh Ida", "Thunder of Mount Ida"),
+    ("Bản Hùng Ca Đồng Bằng Thessaly", "Epic of Thessaly"),
+    ("Ngọn Giáo Đồng Sparta", "Bronze Spear of Sparta"),
+    ("Đôi Giày Tốc Độ Atalanta", "Swift Boots of Atalanta"),
+    ("Hộp Bí Ẩn Nàng Pandora", "Mystery of Pandora's Box"),
+    ("Chiếc Mũ Tàng Hình Âm Phủ", "Helm of Darkness"),
+    ("Vương Triều Hoàng Kim Phrygia", "Golden Kingdom of Phrygia"),
+    ("Dòng Suối Thần Castalia", "Sacred Spring of Castalia"),
+    ("Đấu Trường Cổ Đại Olympia", "Ancient Arena of Olympia"),
+    ("Thử Thách Cầu Vồng Iris", "Rainbow Trial of Iris"),
+    ("Lễ Hội Dionysia Huy Hoàng", "Grand Festival of Dionysia"),
+    ("Bình Minh Mới Trên Đỉnh Thiên Giới", "New Dawn on Olympus"),
+    ("Đại Chiến Chung Kết Bất Diệt", "Immortal Final Clash"),
+]
+
+
+def render_specific_og_card(page_url, img_url, img_rel, title, desc, heading, subtitle, accent_border):
+    root_rel = "../../"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(desc)}" />
+
+  <meta property="og:type" content="website" />{build_fb_app_meta()}
+  <meta property="og:site_name" content="Olympus Ludo" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="{page_url}" />
+  <meta property="og:title" content="{html.escape(title)}" />
+  <meta property="og:description" content="{html.escape(desc)}" />
+  <meta property="og:image" content="{img_url}" />
+  <meta property="og:image:secure_url" content="{img_url}" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{html.escape(title)}" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{html.escape(title)}" />
+  <meta name="twitter:description" content="{html.escape(desc)}" />
+  <meta name="twitter:image" content="{img_url}" />
+
+  <link rel="canonical" href="{page_url}" />
+  <script src="{root_rel}store-config.js"></script>
+
+  <style>
+    * {{ box-sizing:border-box; }}
+    body {{ margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 50% 0%,#1d2e4d 0%,#0b1425 55%,#060a14 100%); color:#f3f7ff; display:flex; align-items:center; justify-content:center; padding:24px; }}
+    .card {{ width:100%; max-width:740px; background:rgba(14,24,42,0.94); border:2px solid {accent_border}; border-radius:22px; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.6); }}
+    .banner {{ width:100%; display:block; aspect-ratio:1200/630; object-fit:cover; border-bottom:1px solid {accent_border}; }}
+    .body {{ padding:26px; text-align:center; }}
+    h1 {{ margin:0 0 8px; font-size:26px; color:#ffe070; }}
+    .sub {{ margin:0 0 20px; color:#c8daf5; font-size:15px; line-height:1.55; }}
+    .store-row {{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }}
+    .store-btn {{ display:inline-flex; align-items:center; gap:12px; min-width:210px; padding:12px 22px; border-radius:14px; text-decoration:none; text-align:left; transition:transform 0.15s ease,filter 0.15s ease; }}
+    .store-btn:hover {{ transform:translateY(-1px); filter:brightness(1.07); }}
+    .store-btn svg {{ width:25px; height:25px; flex-shrink:0; }}
+    .store-btn .lbl {{ display:flex; flex-direction:column; line-height:1.15; }}
+    .store-btn .small {{ font-size:11px; opacity:0.85; font-weight:600; letter-spacing:0.03em; }}
+    .store-btn .big {{ font-size:17px; font-weight:800; }}
+    .btn-google {{ background:linear-gradient(180deg,#ffe27a 0%,#d49b28 100%); color:#1a1204; box-shadow:0 8px 20px rgba(212,155,40,0.35); }}
+    .btn-apple {{ background:linear-gradient(180deg,#273349 0%,#121a29 100%); color:#fff; border:1.5px solid rgba(255,255,255,0.34); }}
+{QR_CSS}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="banner" src="{img_rel}" alt="{html.escape(title)}" />
+    <div class="body">
+      <h1>{html.escape(heading)}</h1>
+      <p class="sub">{html.escape(subtitle)}</p>
+      <div class="store-row">
+        <a id="btnPlay" class="store-btn btn-google" href="{PLAY_URL}">
+          {GOOGLE_SVG}
+          <span class="lbl"><span class="small">GET IT ON</span><span class="big">Google Play</span></span>
+        </a>
+        <a id="btnApple" class="store-btn btn-apple" href="{IOS_URL}">
+          {APPLE_SVG}
+          <span class="lbl"><span class="small">GET IT ON</span><span class="big">App Store</span></span>
+        </a>
+      </div>
+      {build_qr_row("en", root_rel)}
+    </div>
+  </main>
+</body>
+</html>
+"""
+
+
 def write_text(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -1531,7 +1701,37 @@ def main():
     write_text(os.path.join(ROOT_DIR, "terms-of-service.html"), render_terms("en", is_root=True))
     count += 5
 
-    print(f"Generated {count} localized HTML pages across {len(LANGS)} languages + root.")
+    # 3. Generate 36 specific per-species Mascot OG pages under docs/share/m/<Species>.html
+    for sp_id, en_name, vi_name in MASCOT_SPECIES_LIST:
+        page_url = f"{BASE_URL}/share/m/{sp_id}.html"
+        img_url = f"{BASE_URL}/assets/mascots/og-{sp_id}.jpg"
+        title = f"Olympus Ludo — Unlocked {en_name} ({vi_name})!"
+        desc = f"Unique Divine Mascot unlocked in the 12 Labors of Mount Olympus! Collect 624 mythic mascots in Olympus Ludo."
+        heading = f"{en_name.upper()} — {vi_name}"
+        write_text(
+            os.path.join(ROOT_DIR, "share", "m", f"{sp_id}.html"),
+            render_specific_og_card(page_url, img_url, f"../../assets/mascots/og-{sp_id}.jpg",
+                                    title, desc, heading, desc, "rgba(56,214,152,0.58)")
+        )
+        count += 1
+
+    # 4. Generate 52 specific per-set Celebration OG pages under docs/share/c/set-<01..52>.html
+    for idx, (vi_title, en_title) in enumerate(CELEBRATION_SETS_LIST):
+        num = f"{idx + 1:02d}"
+        page_url = f"{BASE_URL}/share/c/set-{num}.html"
+        img_url = f"{BASE_URL}/assets/celebrations/og-set-{num}.jpg"
+        title = f"Olympus Ludo — 12 Labors Conquered: Set #{idx + 1}/52 ({en_title})!"
+        desc = f"12 Divine Mascots celebrate victory in Set #{idx + 1}/52: {en_title} ({vi_title})! Play Olympus Ludo now."
+        heading = f"SET #{idx + 1}/52 — {en_title.upper()}"
+        subtitle = f"{vi_title} • 12 Divine Mascots celebrate victory atop Mount Olympus!"
+        write_text(
+            os.path.join(ROOT_DIR, "share", "c", f"set-{num}.html"),
+            render_specific_og_card(page_url, img_url, f"../../assets/celebrations/og-set-{num}.jpg",
+                                    title, desc, heading, subtitle, "rgba(255,224,112,0.62)")
+        )
+        count += 1
+
+    print(f"Generated {count} HTML pages (15 languages + root + 36 mascots + 52 celebration sets).")
 
 
 if __name__ == "__main__":
