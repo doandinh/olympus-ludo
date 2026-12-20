@@ -19,6 +19,7 @@ import os
 BASE_URL = "https://doandinh.github.io/olympus-ludo"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.ligerstudio.olympus.ludo"
 IOS_URL = "https://apps.apple.com/app/id6846091777"
+FB_APP_ID = "1504018321674747"
 PUBLISHER = "Liger Studio"
 CONTACT_EMAIL = "dinhmanhdoan2008@gmail.com"
 LAST_UPDATED = "2026-12-20"
@@ -1068,6 +1069,10 @@ def build_qr_row(lang, root_rel):
     )
 
 
+def build_fb_app_meta():
+    return f'\n  <meta property="fb:app_id" content="{html.escape(FB_APP_ID)}" />' if FB_APP_ID else ""
+
+
 def build_lang_select(current_code, root_rel, page_rel):
     """Build a compact language dropdown that switches to the exact same page in another language."""
     opts = []
@@ -1100,7 +1105,7 @@ def render_index(lang, locale, is_root=False):
   <title>{html.escape(c['idx_title'])}</title>
   <meta name="description" content="{html.escape(c['idx_desc'])}" />
 
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="website" />{build_fb_app_meta()}
   <meta property="og:site_name" content="Olympus Ludo" />
   <meta property="og:locale" content="{locale}" />
   <meta property="og:url" content="{page_url}" />
@@ -1208,7 +1213,7 @@ def render_celebration(lang, locale, is_root=False):
   <title>{html.escape(c['cel_title'])}</title>
   <meta name="description" content="{html.escape(c['cel_desc'])}" />
 
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="website" />{build_fb_app_meta()}
   <meta property="og:site_name" content="Olympus Ludo" />
   <meta property="og:locale" content="{locale}" />
   <meta property="og:url" content="{page_url}" />
@@ -1316,7 +1321,7 @@ def render_mascot(lang, locale, is_root=False):
   <title>{html.escape(c['mas_title'])}</title>
   <meta name="description" content="{html.escape(c['mas_desc'])}" />
 
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="website" />{build_fb_app_meta()}
   <meta property="og:site_name" content="Olympus Ludo" />
   <meta property="og:locale" content="{locale}" />
   <meta property="og:url" content="{page_url}" />
