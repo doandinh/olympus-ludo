@@ -1681,6 +1681,16 @@ def write_text(path, content):
         f.write(content)
 
 
+ELEMENTAL_VARIANTS = [
+    ("Celestial", "Celestial", "Thiên Giới", "rgba(92,200,255,0.62)"),
+    ("Inferno", "Inferno", "Hỏa Diệm", "rgba(255,112,48,0.68)"),
+    ("Frost", "Frost", "Băng Tinh", "rgba(130,225,255,0.68)"),
+    ("Obsidian", "Obsidian", "Hắc Ám", "rgba(194,108,255,0.68)"),
+    ("Verdant", "Verdant", "Lục Bảo", "rgba(76,228,158,0.68)"),
+    ("ImperialGold", "Imperial Gold", "Hoàng Kim", "rgba(255,212,72,0.72)"),
+]
+
+
 def main():
     count = 0
     # 1. Generate all 15 localized subtrees under docs/<lang>/
@@ -1701,7 +1711,7 @@ def main():
     write_text(os.path.join(ROOT_DIR, "terms-of-service.html"), render_terms("en", is_root=True))
     count += 5
 
-    # 3. Generate 36 specific per-species Mascot OG pages under docs/share/m/<Species>.html
+    # 3. Generate 36 base species + 216 (36 x 6 elemental variants) Mascot OG pages under docs/share/m/
     for sp_id, en_name, vi_name in MASCOT_SPECIES_LIST:
         page_url = f"{BASE_URL}/share/m/{sp_id}.html"
         img_url = f"{BASE_URL}/assets/mascots/og-{sp_id}.jpg"
@@ -1714,6 +1724,19 @@ def main():
                                     title, desc, heading, desc, "rgba(56,214,152,0.58)")
         )
         count += 1
+
+        for var_id, var_en, var_vi, var_border in ELEMENTAL_VARIANTS:
+            v_page_url = f"{BASE_URL}/share/m/{sp_id}_{var_id}.html"
+            v_img_url = f"{BASE_URL}/assets/mascots/og-{sp_id}_{var_id}.jpg"
+            v_title = f"Olympus Ludo — {var_en} {en_name} ({vi_name} {var_vi})!"
+            v_desc = f"Unlocked {var_en} {en_name} ({vi_name} hệ {var_vi}) in the 12 Labors of Mount Olympus! Collect 624 unique mythic mascots."
+            v_heading = f"{var_en.upper()} {en_name.upper()} — {vi_name} ({var_vi})"
+            write_text(
+                os.path.join(ROOT_DIR, "share", "m", f"{sp_id}_{var_id}.html"),
+                render_specific_og_card(v_page_url, v_img_url, f"../../assets/mascots/og-{sp_id}_{var_id}.jpg",
+                                        v_title, v_desc, v_heading, v_desc, var_border)
+            )
+            count += 1
 
     # 4. Generate 52 specific per-set Celebration OG pages under docs/share/c/set-<01..52>.html
     for idx, (vi_title, en_title) in enumerate(CELEBRATION_SETS_LIST):
@@ -1731,7 +1754,7 @@ def main():
         )
         count += 1
 
-    print(f"Generated {count} HTML pages (15 languages + root + 36 mascots + 52 celebration sets).")
+    print(f"Generated {count} HTML pages (15 languages + root + 36 base + 216 elemental mascots + 52 celebration sets).")
 
 
 if __name__ == "__main__":
