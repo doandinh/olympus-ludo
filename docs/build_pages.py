@@ -14,6 +14,7 @@ And root aliases under docs/ (defaulting to en/vi with auto-browser-language lin
 """
 
 import html
+import json
 import os
 
 BASE_URL = "https://doandinh.github.io/olympus-ludo"
@@ -22,9 +23,35 @@ IOS_URL = "https://apps.apple.com/app/id6846091777"
 FB_APP_ID = "1504018321674747"
 PUBLISHER = "Liger Studio"
 CONTACT_EMAIL = "dinhmanhdoan2008@gmail.com"
-LAST_UPDATED = "2026-12-20"
+LAST_UPDATED = "2026-12-22"
+IOS_APP_ID = "6846091777"
+ANDROID_PACKAGE = "com.ligerstudio.olympus.ludo"
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+METADATA_JSON_PATH = os.path.normpath(
+    os.path.join(ROOT_DIR, "..", "StoreRelease", "Metadata", "store_metadata_all_15langs.json")
+)
+
+with open(METADATA_JSON_PATH, "r", encoding="utf-8") as _mf:
+    STORE_METADATA = {item["code"]: item for item in json.load(_mf)}
+
+MARKETING_LABELS = {
+    "vi": ("Giới thiệu nổi bật", "Mô tả chi tiết", "Có gì mới — Phiên bản 1.0.2", "Từ khóa", "Hỗ trợ", "Xóa tài khoản"),
+    "en": ("Promotional Text", "Game Description", "What's New in Version 1.0.2", "Keywords", "Support", "Delete Account"),
+    "zh-CN": ("宣传语", "游戏简介", "1.0.2 版本更新内容", "关键词", "支持", "删除账号"),
+    "zh-TW": ("宣傳標語", "遊戲簡介", "1.0.2 版本更新內容", "關鍵字", "支援", "刪除帳號"),
+    "ja": ("プロモーションテキスト", "ゲーム概要", "バージョン 1.0.2 の新機能", "キーワード", "サポート", "アカウント削除"),
+    "ko": ("프로모션 텍스트", "게임 설명", "버전 1.0.2 새로운 기능", "키워드", "지원", "계정 삭제"),
+    "es": ("Texto promocional", "Descripción del juego", "Novedades de la versión 1.0.2", "Palabras clave", "Soporte", "Eliminar cuenta"),
+    "fr": ("Texte promotionnel", "Description du jeu", "Nouveautés de la version 1.0.2", "Mots-clés", "Assistance", "Supprimer le compte"),
+    "de": ("Werbetext", "Spielbeschreibung", "Neu in Version 1.0.2", "Schlüsselwörter", "Support", "Konto löschen"),
+    "pt": ("Texto promocional", "Descrição do jogo", "Novidades da versão 1.0.2", "Palavras-chave", "Suporte", "Excluir conta"),
+    "ru": ("Промотекст", "Описание игры", "Что нового в версии 1.0.2", "Ключевые слова", "Поддержка", "Удалить аккаунт"),
+    "id": ("Teks Promosi", "Deskripsi Game", "Yang Baru di Versi 1.0.2", "Kata Kunci", "Bantuan", "Hapus Akun"),
+    "th": ("ข้อความโปรโมต", "คำอธิบายเกม", "มีอะไรใหม่ในเวอร์ชัน 1.0.2", "คำสำคัญ", "ช่วยเหลือ", "ลบบัญชี"),
+    "it": ("Testo promozionale", "Descrizione del gioco", "Novità della versione 1.0.2", "Parole chiave", "Assistenza", "Elimina account"),
+    "tr": ("Tanıtım Metni", "Oyun Açıklaması", "Sürüm 1.0.2 Yenilikleri", "Anahtar Kelimeler", "Destek", "Hesabı Sil"),
+}
 
 LANGS = [
     ("vi", "vi_VN", "Tiếng Việt"),
@@ -1090,99 +1117,224 @@ def build_lang_select(current_code, root_rel, page_rel):
     )
 
 
+def build_hreflang_links(page_rel=""):
+    lines = [f'  <link rel="alternate" hreflang="x-default" href="{BASE_URL}/{page_rel}" />']
+    for code, _, _ in LANGS:
+        lines.append(f'  <link rel="alternate" hreflang="{code}" href="{BASE_URL}/{code}/{page_rel}" />')
+    return "\n".join(lines)
+
+
+def format_full_description_html(full_desc):
+    blocks = [b.strip() for b in full_desc.strip().split("\n\n") if b.strip()]
+    intro_parts = []
+    feature_cards = []
+    outro_parts = []
+    seen_feature = False
+
+    for block in blocks:
+        lines = [ln.strip() for ln in block.split("\n") if ln.strip()]
+        if len(lines) >= 2 and any(ln.startswith("•") for ln in lines[1:]):
+            seen_feature = True
+            heading = html.escape(lines[0])
+            bullets = "".join(
+                f"<li>{html.escape(ln.lstrip('•').strip())}</li>"
+                for ln in lines[1:]
+            )
+            feature_cards.append(f'<div class="feat-card"><h3>{heading}</h3><ul>{bullets}</ul></div>')
+        else:
+            p_html = f'<p class="desc-p">{"<br/>".join(html.escape(ln) for ln in lines)}</p>'
+            if seen_feature:
+                outro_parts.append(p_html)
+            else:
+                intro_parts.append(p_html)
+
+    grid_html = f'<div class="feat-grid">{"".join(feature_cards)}</div>' if feature_cards else ""
+    return "".join(intro_parts) + grid_html + "".join(outro_parts)
+
+
+def format_whats_new_html(whats_new):
+    lines = [ln.strip() for ln in whats_new.strip().split("\n") if ln.strip()]
+    bullets = [ln.lstrip("•").strip() for ln in lines if ln.startswith("•")]
+    if bullets:
+        return "<ul class='news-list'>" + "".join(f"<li>{html.escape(b)}</li>" for b in bullets) + "</ul>"
+    return f"<p class='desc-p'>{html.escape(whats_new)}</p>"
+
+
 def render_index(lang, locale, is_root=False):
     c = SITE_COPY[lang]
+    m = STORE_METADATA[lang]
+    promo_lbl, desc_lbl, news_lbl, kw_lbl, sup_lbl, del_lbl = MARKETING_LABELS[lang]
     root_rel = "./" if is_root else "../"
     page_url = f"{BASE_URL}/" if is_root else f"{BASE_URL}/{lang}/"
     img_url = f"{BASE_URL}/assets/og-banner.png"
     lang_bar = build_lang_select(lang, root_rel, "index.html")
-    nav_prefix = "./" if is_root else "./"
+    nav_prefix = "./"
+    page_title = f"{m['title']} — {m['ios_subtitle']}"
+    promo_text = m["promo_text"]
+    keywords_str = m["keywords"]
+    kw_list = [k.strip() for k in keywords_str.split(",") if k.strip()]
+    kw_pills = "".join(f'<span class="kw-tag">#{html.escape(k)}</span>' for k in kw_list)
+    desc_html = format_full_description_html(m["full_desc"])
+    news_html = format_whats_new_html(m["whats_new"])
+    ld_json = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "VideoGame",
+            "name": m["title"],
+            "alternateName": "Olympus Ludo",
+            "description": m["full_desc"],
+            "keywords": keywords_str,
+            "inLanguage": lang,
+            "applicationCategory": "Game",
+            "genre": ["Board Game", "Strategy"],
+            "operatingSystem": ["iOS", "Android"],
+            "image": img_url,
+            "url": page_url,
+            "author": {"@type": "Organization", "name": PUBLISHER},
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+            },
+            "sameAs": [PLAY_URL, IOS_URL],
+        },
+        ensure_ascii=False,
+    )
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(c['idx_title'])}</title>
-  <meta name="description" content="{html.escape(c['idx_desc'])}" />
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(promo_text)}" />
+  <meta name="keywords" content="{html.escape(keywords_str)}" />
+  <meta name="apple-itunes-app" content="app-id={IOS_APP_ID}" />
 
   <meta property="og:type" content="website" />{build_fb_app_meta()}
   <meta property="og:site_name" content="Olympus Ludo" />
   <meta property="og:locale" content="{locale}" />
   <meta property="og:url" content="{page_url}" />
-  <meta property="og:title" content="{html.escape(c['idx_title'])}" />
-  <meta property="og:description" content="{html.escape(c['idx_desc'])}" />
+  <meta property="og:title" content="{html.escape(page_title)}" />
+  <meta property="og:description" content="{html.escape(promo_text)}" />
   <meta property="og:image" content="{img_url}" />
   <meta property="og:image:secure_url" content="{img_url}" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="{html.escape(c['idx_title'])}" />
+  <meta property="og:image:alt" content="{html.escape(page_title)}" />
+
+  <meta property="al:ios:app_store_id" content="{IOS_APP_ID}" />
+  <meta property="al:ios:app_name" content="Olympus Ludo" />
+  <meta property="al:android:package" content="{ANDROID_PACKAGE}" />
+  <meta property="al:android:app_name" content="Olympus Ludo" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{html.escape(c['idx_title'])}" />
-  <meta name="twitter:description" content="{html.escape(c['idx_desc'])}" />
+  <meta name="twitter:title" content="{html.escape(page_title)}" />
+  <meta name="twitter:description" content="{html.escape(promo_text)}" />
   <meta name="twitter:image" content="{img_url}" />
 
   <link rel="canonical" href="{page_url}" />
+{build_hreflang_links("")}
+  <script type="application/ld+json">{ld_json}</script>
   <script src="{root_rel}store-config.js"></script>
 
   <style>
-    :root {{ --bg-top:#0c172b; --bg-bot:#070d19; --card:rgba(16,28,48,0.93); --gold:#ffe070; --cyan:#57c8ff; --text:#eef5ff; --muted:#b4c7e4; }}
+    :root {{ --bg-top:#0c172b; --bg-bot:#070d19; --card:rgba(16,28,48,0.94); --gold:#ffe070; --cyan:#57c8ff; --text:#eef5ff; --muted:#b8cce8; }}
     * {{ box-sizing:border-box; }}
-    body {{ margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 50% 0%,#1d355d 0%,var(--bg-top) 45%,var(--bg-bot) 100%); color:var(--text); display:flex; align-items:center; justify-content:center; padding:24px; }}
-    .card {{ width:100%; max-width:740px; background:var(--card); border:2px solid rgba(255,224,112,0.55); border-radius:22px; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.55); }}
-    .lang-bar {{ display:flex; justify-content:flex-end; align-items:center; gap:8px; padding:10px 18px; background:rgba(7,13,25,0.75); border-bottom:1px solid rgba(255,224,112,0.2); font-size:13px; color:#b8cbe6; }}
+    body {{ margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 50% 0%,#1d355d 0%,var(--bg-top) 40%,var(--bg-bot) 100%); color:var(--text); display:flex; align-items:flex-start; justify-content:center; padding:24px 16px 44px; }}
+    .card {{ width:100%; max-width:860px; background:var(--card); border:2px solid rgba(255,224,112,0.52); border-radius:24px; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.58); }}
+    .lang-bar {{ display:flex; justify-content:flex-end; align-items:center; gap:8px; padding:10px 20px; background:rgba(7,13,25,0.78); border-bottom:1px solid rgba(255,224,112,0.2); font-size:13px; color:#b8cbe6; }}
     .lang-bar select {{ background:#15243e; color:#fff; border:1px solid rgba(255,224,112,0.45); border-radius:8px; padding:5px 10px; font-size:13px; cursor:pointer; }}
     .banner {{ width:100%; display:block; aspect-ratio:1200/630; object-fit:cover; border-bottom:1px solid rgba(255,224,112,0.35); }}
-    .body {{ padding:28px 28px 24px; text-align:center; }}
+    .body {{ padding:28px 28px 26px; text-align:center; }}
     .badge {{ display:inline-block; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--cyan); background:rgba(87,200,255,0.12); border:1px solid rgba(87,200,255,0.4); margin-bottom:12px; }}
-    h1 {{ margin:0 0 10px; font-size:32px; color:var(--gold); letter-spacing:0.03em; }}
-    p {{ margin:0 0 22px; line-height:1.6; color:var(--muted); font-size:16px; }}
+    h1 {{ margin:0 0 8px; font-size:32px; color:var(--gold); letter-spacing:0.02em; }}
+    .short-sub {{ margin:0 auto 18px; max-width:680px; line-height:1.55; color:#dce9ff; font-size:16px; font-weight:500; }}
+    .promo-box {{ margin:0 auto 22px; max-width:740px; padding:14px 18px; border-radius:16px; background:linear-gradient(135deg,rgba(255,224,112,0.13) 0%,rgba(87,200,255,0.1) 100%); border:1px solid rgba(255,224,112,0.42); text-align:left; }}
+    .promo-label {{ font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold); margin-bottom:5px; }}
+    .promo-text {{ margin:0; font-size:15.5px; line-height:1.6; color:#f4f8ff; }}
     .store-row {{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }}
-    .sub-row {{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }}
-    .store-btn {{ display:inline-flex; align-items:center; gap:12px; min-width:215px; padding:12px 22px; border-radius:14px; text-decoration:none; text-align:left; transition:transform 0.15s ease,filter 0.15s ease; }}
+    .sub-row {{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 24px; }}
+    .store-btn {{ display:inline-flex; align-items:center; gap:12px; min-width:220px; padding:13px 22px; border-radius:14px; text-decoration:none; text-align:left; transition:transform 0.15s ease,filter 0.15s ease; }}
     .store-btn:hover {{ transform:translateY(-1px); filter:brightness(1.07); }}
     .store-btn svg {{ width:26px; height:26px; flex-shrink:0; }}
     .store-btn .lbl {{ display:flex; flex-direction:column; line-height:1.15; }}
-    .store-btn .small {{ font-size:11px; opacity:0.85; font-weight:600; letter-spacing:0.03em; }}
+    .store-btn .small {{ font-size:11px; opacity:0.88; font-weight:600; letter-spacing:0.03em; }}
     .store-btn .big {{ font-size:17px; font-weight:800; }}
     .btn-google {{ background:linear-gradient(180deg,#ffe27a 0%,#d49b28 100%); color:#1a1204; box-shadow:0 8px 20px rgba(212,155,40,0.35); }}
-    .btn-apple {{ background:linear-gradient(180deg,#273349 0%,#121a29 100%); color:#fff; border:1.5px solid rgba(255,255,255,0.34); box-shadow:0 8px 20px rgba(0,0,0,0.35); }}
+    .btn-apple {{ background:linear-gradient(180deg,#2c3b55 0%,#131c2c 100%); color:#fff; border:1.5px solid rgba(255,255,255,0.42); box-shadow:0 8px 20px rgba(0,0,0,0.38); }}
 {QR_CSS}
     .btn-secondary {{ display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border-radius:10px; font-weight:700; font-size:14px; text-decoration:none; background:rgba(255,255,255,0.07); color:var(--text); border:1px solid rgba(255,255,255,0.2); }}
     .btn-secondary:hover {{ background:rgba(255,255,255,0.13); }}
-    .footer {{ font-size:13px; color:#8499b8; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08); }}
+    .section {{ text-align:left; margin:24px 0 0; padding-top:22px; border-top:1px solid rgba(255,224,112,0.2); }}
+    .sec-title {{ margin:0 0 12px; font-size:18px; font-weight:800; color:var(--gold); letter-spacing:0.02em; }}
+    .desc-p {{ margin:0 0 12px; line-height:1.68; color:var(--muted); font-size:15px; }}
+    .feat-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:16px 0 18px; }}
+    .feat-card {{ background:rgba(9,17,32,0.72); border:1px solid rgba(87,200,255,0.24); border-radius:14px; padding:14px 16px; }}
+    .feat-card h3 {{ margin:0 0 8px; font-size:15px; color:#fff2c6; }}
+    .feat-card ul, .news-list {{ margin:0; padding-left:18px; color:#cddcf3; font-size:14px; line-height:1.6; }}
+    .feat-card li, .news-list li {{ margin-bottom:5px; }}
+    .kw-wrap {{ display:flex; flex-wrap:wrap; gap:8px; }}
+    .kw-tag {{ display:inline-block; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; color:#dceaff; background:rgba(87,200,255,0.11); border:1px solid rgba(87,200,255,0.32); }}
+    .footer {{ font-size:13px; color:#8499b8; margin-top:26px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.1); text-align:center; line-height:1.8; }}
     .footer a {{ color:#a9c5ec; text-decoration:none; margin:0 8px; }}
     .footer a:hover {{ text-decoration:underline; }}
+    @media (max-width:600px) {{ .body {{ padding:22px 16px 20px; }} h1 {{ font-size:26px; }} }}
   </style>
 </head>
 <body>
   <main class="card">
     {lang_bar}
-    <img class="banner" src="{root_rel}assets/og-banner.png" alt="Olympus Ludo Banner" />
+    <img class="banner" src="{root_rel}assets/og-banner.png" alt="{html.escape(page_title)}" />
     <div class="body">
-      <div class="badge">{html.escape(c['badge'])}</div>
-      <h1>OLYMPUS LUDO</h1>
-      <p>{html.escape(c['idx_body'])}</p>
+      <div class="badge">{html.escape(m['ios_subtitle'])}</div>
+      <h1>{html.escape(m['title'])}</h1>
+      <p class="short-sub">{html.escape(m['short_desc'])}</p>
+
+      <div class="promo-box">
+        <div class="promo-label">{html.escape(promo_lbl)}</div>
+        <p class="promo-text">{html.escape(promo_text)}</p>
+      </div>
+
       <div class="store-row">
-        <a id="btnPlay" class="store-btn btn-google" href="{PLAY_URL}">
+        <a id="btnPlay" class="store-btn btn-google" href="{PLAY_URL}" rel="noopener">
           {GOOGLE_SVG}
           <span class="lbl"><span class="small">{html.escape(c['get_on'])}</span><span class="big">Google Play</span></span>
         </a>
-        <a id="btnApple" class="store-btn btn-apple" href="{IOS_URL}">
+        <a id="btnApple" class="store-btn btn-apple" href="{IOS_URL}" rel="noopener">
           {APPLE_SVG}
           <span class="lbl"><span class="small" id="appleSub">{html.escape(c['get_on'])}</span><span class="big">App Store</span></span>
         </a>
       </div>
       {build_qr_row(lang, root_rel)}
+
       <div class="sub-row">
-        <a class="btn-secondary" href="{nav_prefix}share/celebration.html?preview=1">{html.escape(c['nav_labors'])}</a>
-        <a class="btn-secondary" href="{nav_prefix}share/mascot.html?preview=1">{html.escape(c['nav_mascots'])}</a>
+        <a class="btn-secondary" href="{nav_prefix}share/celebration.html">{html.escape(c['nav_labors'])}</a>
+        <a class="btn-secondary" href="{nav_prefix}share/mascot.html">{html.escape(c['nav_mascots'])}</a>
       </div>
+
+      <section class="section" id="description">
+        <h2 class="sec-title">{html.escape(desc_lbl)}</h2>
+        {desc_html}
+      </section>
+
+      <section class="section" id="whats-new">
+        <h2 class="sec-title">{html.escape(news_lbl)}</h2>
+        {news_html}
+      </section>
+
+      <section class="section" id="keywords">
+        <h2 class="sec-title">{html.escape(kw_lbl)}</h2>
+        <div class="kw-wrap">{kw_pills}</div>
+      </section>
+
       <div class="footer">
-        #OlympusLudo &bull;
+        &copy; 2026 {PUBLISHER} &bull; #OlympusLudo<br/>
+        <a href="{nav_prefix}support.html">{html.escape(sup_lbl)}</a> &bull;
         <a href="{nav_prefix}privacy-policy.html">{html.escape(c['nav_privacy'])}</a> &bull;
-        <a href="{nav_prefix}terms-of-service.html">{html.escape(c['nav_terms'])}</a>
+        <a href="{nav_prefix}terms-of-service.html">{html.escape(c['nav_terms'])}</a> &bull;
+        <a href="{nav_prefix}delete-account.html">{html.escape(del_lbl)}</a>
       </div>
     </div>
   </main>
@@ -1449,7 +1601,7 @@ def render_privacy(lang, is_root=False):
 <body>
   <div class="topbar">
     <nav>
-      <a href="./index.html?preview=1">{html.escape(c['nav_home'])}</a>
+      <a href="./index.html">{html.escape(c['nav_home'])}</a>
       <a href="./terms-of-service.html">{html.escape(c['nav_terms'])}</a>
     </nav>
     {lang_bar}
@@ -1492,7 +1644,7 @@ def render_terms(lang, is_root=False):
 <body>
   <div class="topbar">
     <nav>
-      <a href="./index.html?preview=1">{html.escape(c['nav_home'])}</a>
+      <a href="./index.html">{html.escape(c['nav_home'])}</a>
       <a href="./privacy-policy.html">{html.escape(c['nav_privacy'])}</a>
     </nav>
     {lang_bar}
